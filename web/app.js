@@ -60,9 +60,20 @@ function encodeSignal(obj) {
 function decodeSignal(text) {
   const trimmed = text.trim();
   if (!trimmed.startsWith(SIGNAL_PREFIX)) throw new Error("not a Scrum Poker code");
-  const bin = atob(trimmed.slice(SIGNAL_PREFIX.length));
+  // Chat apps often wrap long lines; strip any whitespace inside the payload.
+  const payload = trimmed.slice(SIGNAL_PREFIX.length).replace(/\s+/g, "");
+  const bin = atob(payload);
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const obj = JSON.parse(new TextDecoder().decode(bytes));
+  if (!obj || !obj.sdp || !obj.sdp.type || !obj.sdp.sdp) {
+    throw new Error("code is missing SDP data (truncated?)");
+  }
+  return obj;
+}
+
+// setRemoteDescription/setLocalDescription need {type, sdp} — not our wrapper.
+function sdpInit(signal) {
+  return { type: signal.sdp.type, sdp: signal.sdp.sdp };
 }
 
 function waitForIce(pc, timeoutMs = 3000) {
@@ -228,13 +239,17 @@ async function acceptAnswer() {
   let signal;
   try {
     signal = decodeSignal(text);
-  } catch {
-    alert("That doesn't look like a Scrum Poker answer code.");
+  } catch (e) {
+    alert("Could not read that code: " + e.message);
+    return;
+  }
+  if (signal.t !== "answer") {
+    alert("That is an invite code, not an answer code. Ask the player for their answer code.");
     return;
   }
   for (const [key, inv] of pendingInvites) {
     try {
-      await inv.pc.setRemoteDescription(signal);
+      await inv.pc.setRemoteDescription(sdpInit(signal));
       pendingInvites.delete(key);
       $("#answer-code").value = "";
       renderGuestList();
@@ -243,7 +258,7 @@ async function acceptAnswer() {
       /* try next pending invite */
     }
   }
-  alert("No pending invite matches that answer code.");
+  alert("No pending invite matches that answer code. Generate a fresh invite code and try again.");
 }
 
 function renderGuestList() {
@@ -272,14 +287,18 @@ async function guestAcceptInvite() {
   let signal;
   try {
     signal = decodeSignal(text);
-  } catch {
-    alert("That doesn't look like a Scrum Poker invite code.");
+  } catch (e) {
+    alert("Could not read that code: " + e.message);
+    return;
+  }
+  if (signal.t !== "offer") {
+    alert("That is an answer code, not an invite code. Ask the host for an invite code.");
     return;
   }
   try {
     hostPc = new RTCPeerConnection(ICE_CONFIG);
     hostPc.ondatachannel = (ev) => guestSetupChannel(ev.channel);
-    await hostPc.setRemoteDescription(signal);
+    await hostPc.setRemoteDescription(sdpInit(signal));
     const answer = await hostPc.createAnswer();
     await hostPc.setLocalDescription(answer);
     await waitForIce(hostPc);
