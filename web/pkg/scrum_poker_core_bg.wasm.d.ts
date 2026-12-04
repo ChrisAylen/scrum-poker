@@ -1,0 +1,32 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_wasmgame_free: (a: number, b: number) => void;
+export const wasmgame_allow_custom: (a: number) => number;
+export const wasmgame_applyMessage: (a: number, b: number, c: number) => [number, number];
+export const wasmgame_applyMessageFrom: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+export const wasmgame_backToSetup: (a: number) => [number, number];
+export const wasmgame_chatMessage: (a: number, b: number, c: number) => [number, number];
+export const wasmgame_deckJson: (a: number) => [number, number];
+export const wasmgame_drainOutbox: (a: number) => [number, number];
+export const wasmgame_isHost: (a: number) => number;
+export const wasmgame_new: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
+export const wasmgame_newGuest: (a: number, b: number, c: number, d: number) => number;
+export const wasmgame_nextRound: (a: number) => [number, number];
+export const wasmgame_phase: (a: number) => [number, number];
+export const wasmgame_removePlayer: (a: number, b: number, c: number) => [number, number];
+export const wasmgame_rename: (a: number, b: number, c: number) => void;
+export const wasmgame_reveal: (a: number) => [number, number];
+export const wasmgame_setDeck: (a: number, b: number, c: number, d: number) => [number, number];
+export const wasmgame_setStory: (a: number, b: number, c: number) => [number, number];
+export const wasmgame_startVoting: (a: number) => [number, number];
+export const wasmgame_stateJson: (a: number) => [number, number];
+export const wasmgame_tallyJson: (a: number) => [number, number];
+export const wasmgame_vote: (a: number, b: number, c: number) => [number, number];
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __externref_table_dealloc: (a: number) => void;
+export const __externref_drop_slice: (a: number, b: number) => void;
+export const __wbindgen_start: () => void;

@@ -1,0 +1,9 @@
+{
+  "name": "scrum-poker-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend for the Scrum Poker P2P app (no dependencies)",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

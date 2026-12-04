@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrum Poker — P2P</title>
+  <meta name="description" content="Decentralised, serverless planning poker. Rust + WebAssembly core, WebRTC peer-to-peer sync." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ HOME ============ -->
+    <section id="screen-home" class="screen">
+      <header class="hero">
+        <h1>🃏 Scrum Poker</h1>
+        <p class="tagline">Decentralised planning poker. No servers — your votes travel
+          peer-to-peer over WebRTC, and the game logic runs in WebAssembly.</p>
+      </header>
+
+      <div class="card">
+        <label for="player-name">Your name</label>
+        <input id="player-name" type="text" maxlength="24" placeholder="e.g. Chris" autocomplete="off" />
+
+        <div class="home-actions">
+          <button id="btn-create" class="primary">Create room</button>
+          <div class="join-row">
+            <input id="join-code" type="text" maxlength="6" placeholder="ROOM CODE" autocomplete="off" />
+            <button id="btn-join">Join room</button>
+          </div>
+        </div>
+        <p class="hint">Hosting is manual &amp; serverless: the host shares an invite code
+          (paste it to friends any way they like), friends reply with an answer code.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONNECT (lobby / signalling) ============ -->
+    <section id="screen-connect" class="screen hidden">
+      <header class="bar">
+        <button class="back" data-back>←</button>
+        <h2 id="connect-title">Connect</h2>
+        <span id="connect-room" class="room-badge"></span>
+      </header>
+
+      <div class="card" id="host-connect">
+        <h3>Invite players</h3>
+        <p class="hint">Generate an invite code and send it to a player (chat, email, QR…).
+          They will send back an answer code — paste it below.</p>
+        <button id="btn-new-invite" class="primary">Generate invite code</button>
+        <div id="invite-out" class="io hidden">
+          <label>Invite code <span class="muted">(send this to your player)</span></label>
+          <textarea id="invite-code" readonly rows="3"></textarea>
+          <button class="copy" data-copy="invite-code">Copy</button>
+        </div>
+        <div id="answer-in" class="io hidden">
+          <label>Answer code <span class="muted">(paste your player's reply)</span></label>
+          <textarea id="answer-code" rows="3" placeholder="Paste answer code…"></textarea>
+          <button id="btn-connect-answer" class="primary">Connect</button>
+        </div>
+        <ul id="guest-list" class="guest-list"></ul>
+      </div>
+
+      <div class="card hidden" id="guest-connect">
+        <h3>Join a room</h3>
+        <p class="hint">Paste the invite code the host sent you, then send them the
+          answer code it generates.</p>
+        <div class="io">
+          <label>Invite code</label>
+          <textarea id="guest-invite" rows="3" placeholder="Paste invite code…"></textarea>
+          <button id="btn-guest-answer" class="primary">Generate answer</button>
+        </div>
+        <div id="guest-answer-out" class="io hidden">
+          <label>Answer code <span class="muted">(send this back to the host)</span></label>
+          <textarea id="guest-answer" readonly rows="3"></textarea>
+          <button class="copy" data-copy="guest-answer">Copy</button>
+        </div>
+        <p id="guest-status" class="status"></p>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="screen-game" class="screen hidden">
+      <header class="bar">
+        <h2>🃏 Scrum Poker</h2>
+        <span id="game-room" class="room-badge"></span>
+        <span id="phase-badge" class="phase"></span>
+      </header>
+
+      <div class="game-grid">
+        <main class="game-main">
+          <div class="card story-card">
+            <label for="story">Story / task being estimated</label>
+            <textarea id="story" rows="2" placeholder="What are we estimating?" disabled></textarea>
+            <p id="story-view" class="story-view hidden"></p>
+          </div>
+
+          <div class="card">
+            <h3>Players <span id="voted-count" class="muted"></span></h3>
+            <ul id="players" class="players"></ul>
+          </div>
+
+          <div class="card" id="vote-card">
+            <h3 id="vote-title">Your vote</h3>
+            <div id="deck" class="deck"></div>
+            <div id="custom-vote" class="custom-vote hidden">
+              <input id="custom-value" type="text" maxlength="8" placeholder="Custom value" />
+              <button id="btn-custom-vote">Vote</button>
+            </div>
+            <p id="vote-status" class="status"></p>
+          </div>
+
+          <div class="card hidden" id="tally-card">
+            <h3>Results</h3>
+            <div id="tally-stats" class="tally-stats"></div>
+            <div id="tally-dist" class="tally-dist"></div>
+          </div>
+
+          <div class="card host-controls hidden" id="host-controls">
+            <h3>Host controls</h3>
+            <div class="controls-row">
+              <button id="btn-start" class="primary">Start voting</button>
+              <button id="btn-reveal" class="primary hidden">Reveal</button>
+              <button id="btn-next" class="hidden">Next round</button>
+              <button id="btn-setup" class="hidden">Back to setup</button>
+            </div>
+            <details>
+              <summary>Deck settings</summary>
+              <label>Deck (comma separated)</label>
+              <input id="deck-input" type="text" />
+              <label class="checkbox">
+                <input id="deck-custom" type="checkbox" checked /> Allow custom values
+              </label>
+              <button id="btn-deck">Apply deck</button>
+            </details>
+          </div>
+        </main>
+
+        <aside class="card chat-card">
+          <h3>Chat</h3>
+          <ul id="chat-log" class="chat-log"></ul>
+          <form id="chat-form">
+            <input id="chat-input" type="text" maxlength="200" placeholder="Message…" autocomplete="off" />
+            <button type="submit">Send</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>rust → wasm core · webrtc p2p · no backend</span>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

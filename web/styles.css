@@ -1,0 +1,318 @@
+/* ---------- Scrum Poker P2P — responsive dark theme ---------- */
+
+:root {
+  --bg: #0f1220;
+  --bg2: #171b2e;
+  --card: #1d2238;
+  --card2: #232a45;
+  --text: #e8eaf6;
+  --muted: #9aa3c7;
+  --accent: #6c8cff;
+  --accent2: #8f6cff;
+  --good: #4cd97b;
+  --warn: #ffb454;
+  --bad: #ff6b6b;
+  --radius: 14px;
+  --border: 1px solid #2c3352;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(1200px 600px at 20% -10%, #232a55 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+#app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-weight: 400; font-size: 0.85em; }
+
+/* ---------- typography ---------- */
+h1 { font-size: 2.2rem; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 0; }
+h3 { font-size: 1.05rem; margin: 0 0 10px; }
+.tagline { color: var(--muted); max-width: 60ch; }
+
+.hero { text-align: center; padding: 8vh 0 4vh; }
+
+/* ---------- cards & inputs ---------- */
+.card {
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+input[type="text"], textarea {
+  width: 100%;
+  background: var(--bg2);
+  color: var(--text);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+textarea { resize: vertical; }
+
+input:focus, textarea:focus, button:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button {
+  background: var(--card2);
+  color: var(--text);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.15s ease;
+}
+button:hover { background: #2b3355; }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+button.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  font-weight: 600;
+}
+button.primary:hover { filter: brightness(1.1); }
+
+button.copy { padding: 6px 12px; font-size: 0.85rem; margin-top: 6px; }
+
+button.back {
+  background: transparent;
+  border: var(--border);
+  font-size: 1.1rem;
+  padding: 6px 12px;
+}
+
+.hint { color: var(--muted); font-size: 0.85rem; }
+.status { color: var(--warn); font-size: 0.9rem; min-height: 1.2em; }
+
+/* ---------- home ---------- */
+.home-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.join-row { display: flex; gap: 8px; }
+.join-row input { flex: 1; text-transform: uppercase; letter-spacing: 2px; }
+#btn-create { width: 100%; padding: 14px; font-size: 1.05rem; }
+
+/* ---------- bars / badges ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.bar h2 { flex: 0; }
+
+.room-badge {
+  background: var(--card2);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 2px;
+  font-size: 0.9rem;
+}
+
+.phase {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: var(--card2);
+  border: var(--border);
+}
+.phase.voting { background: #2a3a2f; color: var(--good); border-color: #3c5a45; }
+.phase.revealed { background: #3a2f2a; color: var(--warn); border-color: #5a463c; }
+
+/* ---------- connect screens ---------- */
+.io { margin-top: 14px; }
+.io textarea { font-family: ui-monospace, monospace; font-size: 0.8rem; }
+
+.guest-list { list-style: none; padding: 0; margin: 14px 0 0; }
+.guest-list li {
+  padding: 8px 12px;
+  background: var(--bg2);
+  border: var(--border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+.dot.on { background: var(--good); }
+.dot.off { background: var(--bad); }
+
+/* ---------- game layout ---------- */
+.game-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.story-view { font-size: 1.05rem; margin: 4px 0 0; white-space: pre-wrap; }
+
+/* players */
+.players {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.players li {
+  background: var(--bg2);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+.players li .p-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.players li .p-vote {
+  font-family: ui-monospace, monospace;
+  background: var(--card2);
+  border-radius: 8px;
+  padding: 2px 8px;
+  min-width: 30px;
+  text-align: center;
+}
+.players li .p-vote.pending { color: var(--muted); }
+.players li .host-tag { font-size: 0.7rem; color: var(--accent); }
+
+/* deck */
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px;
+}
+.deck button {
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 16px 4px;
+  font-family: ui-monospace, monospace;
+}
+.deck button.selected {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent;
+}
+.custom-vote { display: flex; gap: 8px; margin-top: 10px; }
+.custom-vote input { flex: 1; }
+
+/* tally */
+.tally-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--bg2);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.stat .v { font-size: 1.4rem; font-weight: 700; font-family: ui-monospace, monospace; }
+.stat .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.tally-dist { display: flex; flex-direction: column; gap: 6px; }
+.dist-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.dist-row .val { width: 40px; font-family: ui-monospace, monospace; text-align: right; }
+.dist-row .bar-wrap { flex: 1; background: var(--bg2); border-radius: 6px; height: 18px; overflow: hidden; }
+.dist-row .bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 6px;
+  min-width: 4px;
+}
+.dist-row.outlier .val { color: var(--bad); }
+
+/* controls */
+.controls-row { display: flex; gap: 8px; flex-wrap: wrap; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.checkbox { display: flex; align-items: center; gap: 8px; }
+.checkbox input { width: auto; }
+#btn-deck { margin-top: 10px; }
+
+/* chat */
+.chat-card { display: flex; flex-direction: column; max-height: 70vh; position: sticky; top: 16px; }
+.chat-log {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+}
+.chat-log li { font-size: 0.88rem; background: var(--bg2); border-radius: 8px; padding: 6px 10px; }
+.chat-log .who { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.chat-log .sys { color: var(--muted); font-style: italic; }
+#chat-form { display: flex; gap: 8px; }
+#chat-form input { flex: 1; }
+
+.footer {
+  margin-top: auto;
+  padding: 18px 0 6px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 860px) {
+  .game-grid { grid-template-columns: 1fr; }
+  .chat-card { position: static; max-height: 320px; }
+  .hero { padding: 4vh 0 2vh; }
+  h1 { font-size: 1.7rem; }
+}
+
+@media (max-width: 480px) {
+  #app { padding: 10px; }
+  .card { padding: 14px; }
+  .deck { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); }
+  .deck button { font-size: 1.1rem; padding: 12px 2px; }
+  .players { grid-template-columns: 1fr 1fr; }
+}

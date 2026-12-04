@@ -1,0 +1,17 @@
+{
+  "name": "scrum_poker_core",
+  "type": "module",
+  "description": "WebAssembly core for the Scrum Poker P2P app",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "scrum_poker_core_bg.wasm",
+    "scrum_poker_core.js",
+    "scrum_poker_core.d.ts"
+  ],
+  "main": "scrum_poker_core.js",
+  "types": "scrum_poker_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

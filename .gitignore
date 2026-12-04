@@ -1,0 +1,13 @@
+# Rust
+core/target/
+**/*.rs.bk
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
